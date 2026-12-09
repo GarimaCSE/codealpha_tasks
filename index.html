@@ -1,0 +1,112 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+   <title>Panchayat - Social Media</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+
+        <h2>Panchayat</h2>
+
+        <input type="text" placeholder="Search Panchayat...">
+
+        <button>Login</button>
+
+    </nav>
+
+    <!-- Main Content -->
+
+<div class="welcome">
+
+    <h1>Welcome to Panchayat!</h1>
+
+    <p>Apki apni DUNIYA main apka swagat hai!🙏🏻</p>
+
+</div>
+
+
+<!-- Sabha Member Profile -->
+
+<div class="profile-card">
+
+   
+<div class="profile-picture" id="profilePicture">
+    😎
+</div>
+
+<!-- Change Profile Photo -->
+
+<input
+    type="file"
+    id="profileImageInput"
+    accept="image/*"
+    hidden
+>
+
+<button id="changePhotoButton">
+    Change Photo
+</button>
+
+
+    <h2 id="memberName">Sabha Member</h2>
+
+<p id="memberBio">Welcome to my Panchayat profile!</p>
+
+<button id="editProfile">Edit Profile</button>
+
+    
+<!-- Profile Statistics -->
+
+<div class="profile-stats">
+
+      <div>
+        <button id="followButton">Follow</button>
+    </div>
+
+    <div>
+        <h3 id="postCount">0</h3>
+        <p>Posts</p>
+    </div>
+
+    <div>
+        <h3 id="followerCount">0</h3>
+        <p>Followers</p>
+    </div>
+
+    <div>
+        <h3 id="followingCount">0</h3>
+        <p>Following</p>
+    </div>
+
+</div>
+
+
+
+<!-- Create Post Section -->
+
+<div class="create-post">
+
+    <h2>What's on your mind, Sabha Member?</h2>
+
+   <textarea id="postInput" placeholder="Share your thoughts with Sabha..."></textarea>
+
+    <button id="shareButton">Share Post</button>
+
+</div>
+
+<!-- Sabha Feed -->
+
+<div id="postsContainer">
+
+</div>
+
+</body>
+
+<script src="script.js"></script>
+
+</html>
