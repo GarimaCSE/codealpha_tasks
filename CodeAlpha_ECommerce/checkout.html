@@ -1,0 +1,323 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - Bazaar</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+
+<nav class="navbar">
+    <h2 class="brand-logo">Bazaar</h2>
+    <a href="index.html">Back to Home</a>
+</nav>
+
+
+
+<section class="checkout-section">
+    <h2>Complete Your Order 🛒</h2>
+    <p class="checkout-subtitle">Just one step away from your products!</p>
+
+    <div class="checkout-layout">
+
+        <div class="checkout-form-card">
+            <h3>Delivery Details 📦</h3>
+
+            <form id="checkout-form">
+                <input type="text" id="customer-name"
+                    placeholder="Full Name" required>
+
+                <input type="email" id="customer-email"
+                    placeholder="Email Address" required>
+
+                <input type="tel" id="customer-phone"
+                    placeholder="Phone Number" required>
+
+                <textarea id="customer-address"
+                    placeholder="Full Delivery Address" required></textarea>
+
+                
+<div class="payment-options">
+    <h3>💳 Select Payment Method</h3>
+    <p class="payment-subtitle">Choose how you want to pay</p>
+
+    <label class="payment-card">
+        <input type="radio" name="paymentMethod" value="COD" checked>
+
+        <span class="payment-icon">💵</span>
+
+        <span class="payment-info">
+            <strong>Cash on Delivery</strong>
+            <small>Pay when your order arrives</small>
+        </span>
+
+        <span class="payment-check">✓</span>
+    </label>
+
+    <label class="payment-card">
+        <input type="radio" name="paymentMethod" value="DEMO_UPI">
+
+        <span class="payment-icon">📱</span>
+
+        <span class="payment-info">
+            <strong>UPI Payment</strong>
+            <small>Google Pay, PhonePe, Paytm (Demo)</small>
+        </span>
+
+        <span class="payment-check">✓</span>
+    </label>
+
+    <div class="payment-note">
+        🔒 Secure demo checkout — No real money will be transferred.
+    </div>
+</div>
+
+<button type="submit">Continue to Payment →</button>
+
+            </form>
+        </div>
+
+        <div class="order-summary">
+            <h3>Order Summary 🛍️</h3>
+            <div id="checkout-items"></div>
+            <div class="summary-total">
+                Total: ₹<span id="checkout-total">0</span>
+            </div>
+            <p class="secure-note">🔒 Secure Checkout</p>
+        </div>
+
+    </div>
+</section>
+
+<!-- Order Success Screen -->
+<section class="success-screen" id="success-screen">
+    <h2 class="success-brand">Bazaar</h2>
+    <div class="success-card">
+        <div class="success-icon">✓</div>
+
+        <h1>Order Placed Successfully!</h1>
+        <p class="success-message">
+            Thank you for shopping with Bazaar
+        </p>
+
+        <p class="success-subtitle">
+            Your order has been confirmed. Get ready for something amazing!
+        </p>
+
+        <button onclick="window.location.href='index.html'">
+            Continue Shopping →
+        </button>
+    </div>
+
+    <div class="confetti-container" id="confetti-container"></div>
+</section>
+
+
+
+<script>
+    const cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    const checkoutItems = document.getElementById("checkout-items");
+    const checkoutTotal = document.getElementById("checkout-total");
+
+    let total = 0;
+
+    if (cart.length === 0) {
+        checkoutItems.innerHTML = "<p>Your cart is empty!</p>";
+    } else {
+        cart.forEach(item => {
+            total += item.price;
+
+            checkoutItems.innerHTML += `
+                <p>${item.name} - ₹${item.price}</p>
+            `;
+        });
+    }
+
+    checkoutTotal.innerText = total;
+
+const checkoutForm = document.getElementById("checkout-form");
+
+
+
+checkoutForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    if (cart.length === 0) {
+        alert("Your cart is empty!");
+        return;
+    }
+
+
+const paymentMethod = document.querySelector(
+    'input[name="paymentMethod"]:checked'
+).value;
+
+// Demo UPI payment confirmation
+if (paymentMethod === "DEMO_UPI") {
+document.getElementById("demoAmount").innerText =
+    "₹" + total;
+
+const modal = document.getElementById("paymentModal");
+
+modal.style.display = "flex";
+
+const paymentConfirmed = await new Promise((resolve) => {
+    document.getElementById("confirmPayment").onclick = () => {
+        modal.style.display = "none";
+        resolve(true);
+    };
+
+    document.getElementById("cancelPayment").onclick = () => {
+        modal.style.display = "none";
+        resolve(false);
+    };
+});
+
+if (!paymentConfirmed) {
+    return;
+}
+if (!paymentConfirmed) {
+    return;
+}
+
+// Show custom payment success popup
+document.getElementById("successAmount").innerText =
+    "₹" + total;
+
+const successModal =
+    document.getElementById("paymentSuccessModal");
+
+successModal.style.display = "flex";
+
+await new Promise((resolve) => {
+    document.getElementById("continueAfterPayment").onclick = () => {
+        successModal.style.display = "none";
+        resolve();
+    };
+});
+}
+
+const orderData = {
+    name: document.getElementById("customer-name").value,
+    email: document.getElementById("customer-email").value,
+    phone: document.getElementById("customer-phone").value,
+    address: document.getElementById("customer-address").value,
+    items: cart,
+    total: total,
+    paymentMethod: paymentMethod,
+    paymentStatus: paymentMethod === "COD"
+        ? "Pending"
+        : "Demo Paid"
+};
+
+
+    try {
+        const response = await fetch("/api/orders", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(orderData)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            alert(result.message || "Order could not be saved!");
+            return;
+        }
+
+        document.querySelector(".checkout-section").style.display = "none";
+
+        document.getElementById("success-screen").style.display = "flex";
+
+        document.querySelector(".success-subtitle").innerText =
+            "Your Order ID: " + result.orderId;
+
+        localStorage.removeItem("cart");
+
+        const container = document.getElementById("confetti-container");
+        const colors = ["#22c55e", "#20bfd5", "#facc15", "#f472b6", "#8b5cf6"];
+
+        for (let i = 0; i < 100; i++) {
+            const piece = document.createElement("div");
+            piece.className = "confetti";
+            piece.style.left = Math.random() * 100 + "%";
+            piece.style.backgroundColor =
+                colors[Math.floor(Math.random() * colors.length)];
+            piece.style.animationDelay = Math.random() * 2 + "s";
+            container.appendChild(piece);
+        }
+
+    } catch (error) {
+        alert("Server connection failed. Please try again.");
+        console.error(error);
+    }
+});
+
+
+
+</script>
+<!-- Payment Success Modal -->
+<div id="paymentSuccessModal" class="payment-modal">
+    <div class="payment-popup success-popup">
+        <div class="popup-logo">🦭</div>
+        <h2>Bazaar</h2>
+
+        <div class="success-check">✓</div>
+
+        <h3>Payment Successful!</h3>
+        <p class="popup-description">
+            Your demo payment has been completed successfully.
+        </p>
+
+        <div class="amount-box">
+            <span>Paid Amount</span>
+            <strong id="successAmount">₹0</strong>
+        </div>
+
+        <p class="demo-warning">
+            This is a demo transaction. No real money was transferred.
+        </p>
+
+        <button type="button" id="continueAfterPayment">
+            Continue to Place Order →
+        </button>
+    </div>
+</div>
+<!-- Custom Payment Modal -->
+<div id="paymentModal" class="payment-modal">
+    <div class="payment-popup">
+        <div class="popup-logo">🦭</div>
+
+        <h2>Bazaar</h2>
+        <p class="popup-subtitle">Secure Demo Checkout</p>
+
+        <div class="payment-success-icon">💳</div>
+
+        <h3>Confirm Your Payment</h3>
+        <p class="popup-description">
+            You are about to make a demo payment.
+        </p>
+
+        <div class="amount-box">
+            <span>Total Amount</span>
+            <strong id="demoAmount">₹0</strong>
+        </div>
+
+        <p class="demo-warning">
+            🔒 Demo only. No real money will be transferred.
+        </p>
+
+        <div class="popup-buttons">
+            <button type="button" id="cancelPayment">Cancel</button>
+            <button type="button" id="confirmPayment">Pay Now →</button>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,296 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Bazaar</title>
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .login-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #e6fbfc, #f4f7fb);
+        }
+
+        .login-card {
+            background: white;
+            width: 100%;
+            max-width: 420px;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 45px rgba(0,0,0,0.12);
+        }
+
+        .login-card h1 {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .login-card p {
+            text-align: center;
+            color: #777;
+            margin-bottom: 25px;
+        }
+
+        .login-card input {
+            width: 100%;
+            padding: 13px;
+            margin-bottom: 18px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+
+        .login-card button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            background: #20b9c7;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        #login-message {
+            margin-top: 15px;
+            color: #dc3545;
+            font-size: 14px;
+        }
+
+/* Bazaar Animated Ocean Background */
+
+body.login-page {
+    position: relative;
+    min-height: 100vh;
+    overflow: hidden;
+    isolation: isolate;
+    background: #061b33;
+}
+
+/* Moving ocean glow */
+body.login-page::before {
+    content: "";
+    position: fixed;
+    inset: -30%;
+    z-index: -1;
+    background:
+        radial-gradient(circle at 20% 30%, #00c6d7 0%, transparent 35%),
+        radial-gradient(circle at 80% 20%, #1765b8 0%, transparent 40%),
+        radial-gradient(circle at 50% 80%, #073b70 0%, transparent 45%),
+        linear-gradient(135deg, #03152b, #075b83, #061b33);
+    background-size: 160% 160%;
+    animation: oceanMove 14s ease-in-out infinite alternate;
+}
+
+/* Floating light bubbles */
+body.login-page::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+        radial-gradient(circle, rgba(255,255,255,.35) 1px, transparent 3px),
+        radial-gradient(circle, rgba(0,230,255,.25) 2px, transparent 5px);
+    background-size: 90px 90px, 150px 150px;
+    animation: bubbleMove 18s linear infinite;
+}
+
+/* Smooth ocean animation */
+@keyframes oceanMove {
+    0% {
+        transform: translate(-3%, -2%) scale(1);
+    }
+    100% {
+        transform: translate(3%, 2%) scale(1.12);
+    }
+}
+
+@keyframes bubbleMove {
+    from {
+        background-position: 0 0, 40px 80px;
+    }
+    to {
+        background-position: 0 -300px, 40px -450px;
+    }
+}
+
+/* Glass login card */
+.login-card {
+    position: relative;
+    z-index: 1;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    box-shadow: 0 20px 60px rgba(0, 10, 30, 0.3);
+}
+
+/* ===== Bazaar PREMIUM LOGIN UI ===== */
+
+.login-card {
+    width: 100%;
+    max-width: 460px;
+    padding: 48px 42px;
+    border-radius: 25px;
+    background: rgba(3, 25, 48, 0.82);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(100, 240, 255, 0.45);
+    box-shadow:
+        0 0 25px rgba(0, 220, 255, 0.18),
+        0 25px 70px rgba(0, 10, 30, 0.45);
+    animation: cardAppear 0.8s ease;
+    color: white;
+}
+
+.login-card h1 {
+    color: #ffffff;
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+}
+
+.login-card p {
+    color: #b8eaf2;
+    font-size: 15px;
+    margin-bottom: 30px;
+}
+
+.login-card input {
+    width: 100%;
+    padding: 16px;
+    margin-bottom: 17px;
+    border-radius: 12px;
+    border: 1px solid rgba(125, 225, 245, 0.35);
+    background: rgba(255, 255, 255, 0.09);
+    color: white;
+    font-size: 15px;
+    outline: none;
+    transition: 0.3s ease;
+}
+
+.login-card input::placeholder {
+    color: #b8cedb;
+}
+
+.login-card input:focus {
+    border-color: #31e6ef;
+    box-shadow: 0 0 14px rgba(49, 230, 239, 0.3);
+    background: rgba(255, 255, 255, 0.13);
+}
+
+.login-card button {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 12px;
+    color: #03243b;
+    background: linear-gradient(135deg, #42f5e8, #16b9d4);
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.login-card button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0, 230, 255, 0.35);
+}
+
+#login-message {
+    color: #ffb5b5;
+    margin-top: 15px;
+    text-align: center;
+}
+
+@keyframes cardAppear {
+    from {
+        opacity: 0;
+        transform: translateY(25px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (max-width: 500px) {
+    .login-card {
+        max-width: 90%;
+        padding: 35px 25px;
+    }
+}
+
+    </style>
+</head>
+
+<body class="login-page">
+
+    <div class="login-card">
+        <h1>Bazaar</h1>
+        <p>Admin Dashboard Login</p>
+
+        <form id="login-form">
+            <input
+                type="text"
+                id="username"
+                placeholder="Admin Username"
+                autocomplete="username"
+                required
+            >
+
+            <input
+                type="password"
+                id="password"
+                placeholder="Admin Password"
+                autocomplete="current-password"
+                required
+            >
+
+            <button type="submit">Login to Dashboard</button>
+        </form>
+
+        <div id="login-message"></div>
+    </div>
+
+    <script>
+        document.getElementById("login-form")
+            .addEventListener("submit", async function(event) {
+                event.preventDefault();
+
+                const username = document.getElementById("username").value;
+                const password = document.getElementById("password").value;
+                const message = document.getElementById("login-message");
+
+                try {
+                    const response = await fetch("/api/admin/login", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({ username, password })
+                    });
+
+                    const result = await response.json();
+
+                    if (!response.ok) {
+                        message.textContent = result.message;
+                        return;
+                    }
+
+                    window.location.href = "/admin.html";
+
+                } catch (error) {
+                    message.textContent = "Server connection failed.";
+                }
+            });
+    </script>
+</body>
+</html>

@@ -1,0 +1,444 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Bazaar</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="admin-page">
+
+    <nav class="navbar">
+        <h2 class="brand-logo">Bazaar</h2>
+        <a href="index.html">Back to Store</a>
+
+<button onclick="adminLogout()" class="export-btn">
+    Logout
+</button>
+
+    </nav>
+
+    <main class="admin-container">
+
+        <h1>Admin Dashboard 📊</h1>
+        <p class="admin-subtitle">Manage your store orders in one place.</p>
+
+        <div class="admin-stats">
+            <div class="stat-card">
+                <h3>Total Orders</h3>
+                <p id="total-orders">0</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Total Revenue</h3>
+                <p id="total-revenue">₹0</p>
+            </div>
+        </div>
+
+        <section class="orders-container">
+            <h2>Recent Orders 📦</h2>
+
+<button class="export-btn" onclick="exportOrders()">
+    📥 Export Orders
+</button>
+
+            <div class="search-box">
+
+<div class="search-box">
+    <span class="search-icon">🔍</span>
+    <input
+        type="text"
+        id="order-search"
+        placeholder="Search by Order ID, Customer Name or Email..."
+        oninput="filterOrders()"
+    >
+</div>
+
+<div class="status-filter">
+    <label for="status-filter">Filter by Status:</label>
+
+    <select id="status-filter" onchange="filterOrders()">
+        <option value="all">Select Status</option>
+        <option value="Pending">Pending</option>
+        <option value="Processing">Processing</option>
+        <option value="Delivered">Delivered</option>
+        <option value="Cancelled">Cancelled</option>
+    </select>
+</div>
+
+</div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Email</th>
+                            <th>Products</th>
+                            <th>Total</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="orders-table">
+                        <tr>
+                            <td colspan="6">Loading orders...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+<script>
+    async function adminLogout() {
+    try {
+        await fetch("/api/admin/logout", {
+            method: "POST",
+            credentials: "same-origin"
+        });
+    } catch (error) {
+        console.error("Logout error:", error);
+    } finally {
+        window.location.replace("/login.html");
+    }
+}
+async function loadOrders() {
+    const table = document.getElementById("orders-table");
+
+    try {
+        const response = await fetch("/api/orders");
+        if (response.status === 401) {
+    window.location.href = "/login.html";
+    return;
+}
+
+        if (!response.ok) {
+            throw new Error("Could not load orders");
+        }
+
+        const orders = await response.json();
+
+        // Update dashboard statistics
+        document.getElementById("total-orders").innerText =
+            orders.length;
+
+        const revenue = orders.reduce(
+            (sum, order) => sum + Number(order.total || 0), 0
+        );
+
+        document.getElementById("total-revenue").innerText =
+            "₹" + revenue;
+
+        // Show orders in table
+        if (orders.length === 0) {
+            table.innerHTML = `
+                <tr>
+                    <td colspan="6">No orders found yet.</td>
+                </tr>
+            `;
+            return;
+        }
+
+        table.innerHTML = "";
+
+       
+orders.forEach(order => {
+    const row = document.createElement("tr");
+
+    const values = [
+        order.orderId,
+        order.name,
+        order.email,
+        (order.items || []).map(item => item.name).join(", "),
+        "₹" + order.total,
+        new Date(order.date).toLocaleDateString()
+    ];
+
+    values.forEach(value => {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        row.appendChild(cell);
+    });
+
+    // Status dropdown
+    const statusCell = document.createElement("td");
+    const statusSelect = document.createElement("select");
+    statusSelect.style.padding = "7px 12px";
+statusSelect.style.borderRadius = "20px";
+statusSelect.style.border = "none";
+statusSelect.style.fontWeight = "bold";
+statusSelect.style.cursor = "pointer";
+
+function updateStatusColor() {
+    const colors = {
+        Pending: "#fff3cd",
+        Processing: "#cfe2ff",
+        Delivered: "#d1e7dd",
+        Cancelled: "#f8d7da"
+    };
+
+    statusSelect.style.backgroundColor =
+        colors[statusSelect.value];
+}
+
+statusSelect.addEventListener("change", updateStatusColor);
+
+    const statuses = [
+        "Pending",
+        "Processing",
+        "Delivered",
+        "Cancelled"
+    ];
+
+    statuses.forEach(status => {
+        const option = document.createElement("option");
+        option.value = status;
+        option.textContent = status;
+
+        if ((order.status || "Pending") === status) {
+            option.selected = true;
+        }
+
+        statusSelect.appendChild(option);
+    });
+    updateStatusColor();
+
+    statusSelect.addEventListener("change", async function() {
+        try {
+            const response = await fetch(
+                `/api/orders/${encodeURIComponent(order.orderId)}`,
+                {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        status: statusSelect.value
+                    })
+                }
+            );
+            if (response.status === 401) {
+    window.location.href = "/login.html";
+    return;
+}
+
+            if (!response.ok) {
+                throw new Error("Status update failed");
+            }
+
+            alert("Order status updated successfully!");
+
+        } catch (error) {
+            alert("Could not update order status.");
+            console.error(error);
+            loadOrders();
+        }
+    });
+
+
+statusCell.appendChild(statusSelect);
+row.appendChild(statusCell);
+
+// View Details Button
+const actionCell = document.createElement("td");
+
+const viewButton = document.createElement("button");
+viewButton.textContent = "View Details";
+viewButton.style.padding = "8px 14px";
+viewButton.style.background = "#20b9c7";
+viewButton.style.color = "white";
+viewButton.style.border = "none";
+viewButton.style.borderRadius = "6px";
+viewButton.style.cursor = "pointer";
+
+viewButton.addEventListener("click", function() {
+    showOrderDetails(order, statusSelect.value);
+});
+
+actionCell.appendChild(viewButton);
+row.appendChild(actionCell);
+
+table.appendChild(row);
+
+});
+
+
+    } catch (error) {
+        table.innerHTML = `
+            <tr>
+                <td colspan="6">Unable to load orders. Check server connection.</td>
+            </tr>
+        `;
+        console.error(error);
+    }
+}
+
+
+loadOrders();
+
+function filterOrders() {
+    const searchValue = document
+        .getElementById("order-search")
+        .value.toLowerCase().trim();
+
+    const statusValue = document
+        .getElementById("status-filter")
+        .value.toLowerCase();
+
+    const rows = document
+        .getElementById("orders-table")
+        .querySelectorAll("tr");
+
+    rows.forEach(row => {
+        const rowText = row.innerText.toLowerCase();
+        const statusSelect = row.querySelector("select");
+
+        const orderStatus = statusSelect
+            ? statusSelect.value.toLowerCase().trim()
+            : "";
+
+        const matchesSearch = rowText.includes(searchValue);
+
+        const matchesStatus =
+            statusValue === "all" ||
+            orderStatus === statusValue;
+
+        row.style.display =
+            matchesSearch && matchesStatus ? "" : "none";
+    });
+}
+
+
+function showOrderDetails(order, currentStatus) {
+    const content = document.getElementById("order-details-content");
+
+    const products = (order.items || [])
+        .map(item => `${item.name} - ₹${item.price}`)
+        .join("<br>");
+
+    content.innerHTML = `
+        <p><strong>Order ID:</strong> ${order.orderId}</p>
+        <p><strong>Customer:</strong> ${order.name}</p>
+        <p><strong>Email:</strong> ${order.email}</p>
+        <p><strong>Phone:</strong> ${order.phone || "Not provided"}</p>
+        <p><strong>Address:</strong> ${order.address || "Not provided"}</p>
+        <p><strong>Products:</strong><br>${products || "No products"}</p>
+        <p><strong>Total:</strong> ₹${order.total}</p>
+        <p><strong>Date:</strong> ${new Date(order.date).toLocaleString()}</p>
+        <p><strong>Status:</strong> ${currentStatus}</p>
+    `;
+
+    document.getElementById("order-modal").style.display = "flex";
+}
+
+function closeOrderDetails() {
+    document.getElementById("order-modal").style.display = "none";
+}
+
+// Close popup when clicking outside
+document.getElementById("order-modal").addEventListener("click", function(event) {
+    if (event.target === this) {
+        closeOrderDetails();
+    }
+});
+
+// Close popup using Escape key
+document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape") {
+        closeOrderDetails();
+    }
+});
+
+async function exportOrders() {
+    try {
+        const response = await fetch("/api/orders");
+        if (response.status === 401) {
+    window.location.href = "/login.html";
+    return;
+}
+
+        if (!response.ok) {
+            throw new Error("Could not fetch orders");
+        }
+
+        const orders = await response.json();
+
+        if (orders.length === 0) {
+            alert("No orders available to export!");
+            return;
+        }
+
+        const headers = [
+            "Order ID",
+            "Customer",
+            "Email",
+            "Phone",
+            "Address",
+            "Products",
+            "Total",
+            "Date",
+            "Status"
+        ];
+
+        const escapeCSV = value =>
+            `"${String(value ?? "").replace(/"/g, '""')}"`;
+
+        const rows = orders.map(order => [
+            order.orderId,
+            order.name,
+            order.email,
+            order.phone,
+            order.address,
+            (order.items || []).map(item => item.name).join(", "),
+            order.total,
+            order.date,
+            order.status || "Pending"
+        ]);
+
+        const csvContent = [
+            headers,
+            ...rows
+        ].map(row => row.map(escapeCSV).join(",")).join("\n");
+
+        const blob = new Blob(
+            ["\uFEFF" + csvContent],
+            { type: "text/csv;charset=utf-8;" }
+        );
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "Bazaar_Orders.csv";
+        link.click();
+
+        URL.revokeObjectURL(url);
+
+    } catch (error) {
+        alert("Unable to export orders!");
+        console.error(error);
+    }
+}
+
+</script>
+
+<!-- Order Details Popup -->
+<div id="order-modal" class="order-modal">
+    <div class="order-modal-content">
+        <button class="close-modal" onclick="closeOrderDetails()">×</button>
+
+        <h2>📦 Order Details</h2>
+
+        <div id="order-details-content">
+            Order details will appear here.
+        </div>
+    </div>
+</div>
+</body>
+</html>

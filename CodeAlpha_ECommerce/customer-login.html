@@ -1,0 +1,617 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Login | Bazaar</title>
+
+    <style>
+        
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    overflow-x: hidden;
+    position: relative;
+    background: linear-gradient(
+        -45deg,
+        #090018,
+        #230047,
+        #071b42,
+        #3b075d
+    );
+    background-size: 400% 400%;
+    animation: oceanBackground 12s ease infinite;
+}
+
+@keyframes oceanBackground {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* Floating glowing bubbles */
+body::before,
+body::after {
+    content: "";
+    position: fixed;
+    border-radius: 50%;
+    pointer-events: none;
+    filter: blur(2px);
+    animation: floatBubble 9s ease-in-out infinite alternate;
+}
+
+body::before {
+    width: 260px;
+    height: 260px;
+    background: rgba(190, 60, 255, 0.20);
+    box-shadow: 0 0 100px rgba(190, 60, 255, 0.4);
+    top: 8%;
+    left: 8%;
+}
+
+body::after {
+    width: 320px;
+    height: 320px;
+    background: rgba(0, 180, 255, 0.16);
+    box-shadow: 0 0 110px rgba(0, 180, 255, 0.4);
+    bottom: 5%;
+    right: 7%;
+    animation-delay: 2s;
+}
+
+@keyframes floatBubble {
+    from {
+        transform: translateY(0) scale(1);
+    }
+    to {
+        transform: translateY(-45px) scale(1.15);
+    }
+}
+
+/* Premium glass login card */
+.login-card {
+    width: 100%;
+    max-width: 430px;
+    padding: 35px;
+    position: relative;
+    z-index: 1;
+    border-radius: 22px;
+    background: rgba(12, 10, 35, 0.82);
+    border: 1px solid rgba(190, 120, 255, 0.55);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow:
+        0 0 25px rgba(177, 60, 255, 0.25),
+        0 0 65px rgba(0, 150, 255, 0.12);
+    animation: cardEntry 0.9s ease;
+}
+
+@keyframes cardEntry {
+    from {
+        opacity: 0;
+        transform: translateY(35px) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.logo {
+    text-align: center;
+    font-size: 30px;
+    font-weight: bold;
+    color: #e9c7ff;
+    margin-bottom: 10px;
+    text-shadow: 0 0 18px rgba(200, 100, 255, 0.7);
+}
+
+.subtitle {
+    text-align: center;
+    color: #c6b9dc;
+    margin-bottom: 27px;
+    font-size: 14px;
+}
+
+.tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 25px;
+}
+
+.tabs button {
+    flex: 1;
+    padding: 11px 5px;
+    border: 1px solid #a45aff;
+    background: transparent;
+    color: #d8baff;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.tabs button:hover,
+.tabs button.active {
+    background: linear-gradient(135deg, #9d3cff, #536dff);
+    color: white;
+    box-shadow: 0 0 15px rgba(157, 60, 255, 0.45);
+}
+
+.form-section {
+    display: none;
+}
+
+.form-section.active {
+    display: block;
+}
+
+h2 {
+    margin-bottom: 20px;
+    color: #f4eaff;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    margin-bottom: 15px;
+    border: 1px solid rgba(174, 125, 255, 0.4);
+    border-radius: 9px;
+    outline: none;
+    font-size: 15px;
+    background: rgba(255, 255, 255, 0.07);
+    color: white;
+    transition: 0.3s;
+}
+
+input::placeholder {
+    color: #b9a9d0;
+}
+
+input:focus {
+    border-color: #c27aff;
+    box-shadow: 0 0 12px rgba(178, 90, 255, 0.35);
+}
+
+.main-btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #a13cff, #526dff);
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+    box-shadow: 0 5px 18px rgba(119, 64, 255, 0.3);
+}
+
+.main-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 22px rgba(177, 90, 255, 0.65);
+}
+
+.message {
+    margin-top: 15px;
+    text-align: center;
+    font-size: 14px;
+    min-height: 20px;
+}
+
+.back-link {
+    display: block;
+    text-align: center;
+    margin-top: 23px;
+    color: #d6a5ff;
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+.back-link:hover {
+    color: #ffffff;
+    text-shadow: 0 0 10px #bd71ff;
+}
+
+.note {
+    color: #b9a9d0;
+    font-size: 12px;
+    margin: 10px 0;
+    line-height: 1.5;
+}
+
+@media (max-width: 480px) {
+    .login-card {
+        padding: 25px 20px;
+    }
+
+    .logo {
+        font-size: 26px;
+    }
+
+    .tabs {
+        gap: 5px;
+    }
+
+    .tabs button {
+        font-size: 12px;
+    }
+}
+
+    </style>
+</head>
+
+<body>
+
+<div class="login-card">
+
+    <div class="logo">Bazaar</div>
+    <p class="subtitle">Welcome! Login to continue shopping.</p>
+
+    <div class="tabs">
+        <button class="active" onclick="showSection('password')">
+            Password
+        </button>
+
+        <button onclick="showSection('otp')">
+            OTP Login
+        </button>
+
+        <button onclick="showSection('register')">
+            Sign Up
+        </button>
+        <button onclick="showSection('forgot')">
+    Forgot Password
+</button>
+    </div>
+
+    <!-- Password Login -->
+    <section id="password" class="form-section active">
+        <h2>Customer Login</h2>
+
+        <form onsubmit="passwordLogin(event)">
+            <input
+                type="tel"
+                id="loginPhone"
+                placeholder="Mobile Number"
+                maxlength="10"
+                pattern="[0-9]{10}"
+                required
+            >
+
+            <input
+                type="password"
+                id="loginPassword"
+                placeholder="Password"
+                required
+            >
+
+            <button class="main-btn" type="submit">
+                Login
+            </button>
+        </form>
+    </section>
+
+    <!-- OTP Login -->
+    <section id="otp" class="form-section">
+        <h2>Login with OTP</h2>
+
+        <input
+            type="tel"
+            id="otpPhone"
+            placeholder="Registered Mobile Number"
+            maxlength="10"
+            pattern="[0-9]{10}"
+            required
+        >
+
+        <button class="main-btn" onclick="requestOtp()">
+            Send Demo OTP
+        </button>
+
+        <p class="note">
+            For this college demo, OTP will appear in the server terminal.
+        </p>
+
+        <input
+            type="text"
+            id="otpCode"
+            placeholder="Enter 6-digit OTP"
+            maxlength="6"
+        >
+
+        <button class="main-btn" onclick="verifyOtp()">
+            Verify OTP & Login
+        </button>
+    </section>
+
+    <!-- Registration -->
+    <section id="register" class="form-section">
+        <h2>Create Account</h2>
+
+        <form onsubmit="registerCustomer(event)">
+            <input
+                type="text"
+                id="registerName"
+                placeholder="Full Name"
+                maxlength="60"
+                required
+            >
+
+            <input
+                type="tel"
+                id="registerPhone"
+                placeholder="Mobile Number"
+                maxlength="10"
+                pattern="[0-9]{10}"
+                required
+            >
+
+            <input
+                type="password"
+                id="registerPassword"
+                placeholder="Create Password (minimum 8 characters)"
+                minlength="8"
+                required
+            >
+
+            <button class="main-btn" type="submit">
+                Create Account
+            </button>
+        </form>
+    </section>
+    <!-- Forgot Password -->
+<section id="forgot" class="form-section">
+    <h2>Reset Your Password</h2>
+
+    <form onsubmit="resetPassword(event)">
+        <input
+            type="tel"
+            id="resetPhone"
+            placeholder="Registered Mobile Number"
+            maxlength="10"
+            pattern="[0-9]{10}"
+            required
+        >
+
+        <input
+            type="text"
+            id="resetOtp"
+            placeholder="Enter 6-digit OTP"
+            maxlength="6"
+            pattern="[0-9]{6}"
+            required
+        >
+
+        <button
+            class="main-btn"
+            type="button"
+            onclick="requestResetOtp()"
+        >
+            Send Reset OTP
+        </button>
+
+        <input
+            type="password"
+            id="resetPassword"
+            placeholder="Enter New Password (minimum 8 characters)"
+            minlength="8"
+            required
+        >
+
+        <input
+            type="password"
+            id="confirmResetPassword"
+            placeholder="Confirm New Password"
+            minlength="8"
+            required
+        >
+
+        <button class="main-btn" type="submit">
+            Reset Password
+        </button>
+    </form>
+</section>
+    <p id="message" class="message" role="status"></p>
+
+    <a href="/login.html" class="back-link">
+        Admin Login
+    </a>
+
+</div>
+
+<script>
+    function showSection(sectionId) {
+        document.querySelectorAll(".form-section").forEach(section => {
+            section.classList.remove("active");
+        });
+
+        document.getElementById(sectionId).classList.add("active");
+
+        document.querySelectorAll(".tabs button").forEach(button => {
+            button.classList.remove("active");
+        });
+
+        const buttons = document.querySelectorAll(".tabs button");
+        const index = ["password", "otp", "register", "forgot"].indexOf(sectionId);
+
+        buttons[index].classList.add("active");
+
+        showMessage("");
+    }
+
+    function showMessage(message, success = false) {
+        const element = document.getElementById("message");
+        element.textContent = message;
+        element.style.color = success ? "green" : "red";
+    }
+
+    async function apiRequest(url, data) {
+        const response = await fetch(url, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Something went wrong.");
+        }
+
+        return result;
+    }
+
+    async function registerCustomer(event) {
+        event.preventDefault();
+
+        try {
+            const result = await apiRequest(
+                "/api/customer/register",
+                {
+                    name: document.getElementById("registerName").value.trim(),
+                    phone: document.getElementById("registerPhone").value.trim(),
+                    password: document.getElementById("registerPassword").value
+                }
+            );
+
+            showMessage(result.message, true);
+            document.getElementById("loginPhone").value =
+                document.getElementById("registerPhone").value;
+
+            document.getElementById("registerPassword").value = "";
+            showSection("password");
+
+        } catch (error) {
+            showMessage(error.message);
+        }
+    }
+
+    async function passwordLogin(event) {
+        event.preventDefault();
+
+        try {
+            const result = await apiRequest(
+                "/api/customer/login/password",
+                {
+                    phone: document.getElementById("loginPhone").value.trim(),
+                    password: document.getElementById("loginPassword").value
+                }
+            );
+
+            showMessage(result.message, true);
+            window.location.replace("/index.html");
+
+        } catch (error) {
+            showMessage(error.message);
+        }
+    }
+
+    async function requestOtp() {
+        try {
+            const result = await apiRequest(
+                "/api/customer/login/otp/request",
+                {
+                    phone: document.getElementById("otpPhone").value.trim()
+                }
+            );
+
+            showMessage(result.message, true);
+
+        } catch (error) {
+            showMessage(error.message);
+        }
+    }
+
+    async function verifyOtp() {
+        try {
+            const result = await apiRequest(
+                "/api/customer/login/otp/verify",
+                {
+                    phone: document.getElementById("otpPhone").value.trim(),
+                    otp: document.getElementById("otpCode").value.trim()
+                }
+            );
+
+            showMessage(result.message, true);
+            window.location.replace("/index.html");
+
+        } catch (error) {
+            showMessage(error.message);
+        }
+    }
+    // Request password reset OTP
+async function requestResetOtp() {
+    const phone = document.getElementById("resetPhone").value.trim();
+
+    try {
+        const result = await apiRequest(
+            "/api/customer/password/reset/request",
+            { phone }
+        );
+
+        showMessage(result.message, true);
+
+    } catch (error) {
+        showMessage(error.message);
+    }
+}
+
+
+// Reset customer password
+async function resetPassword(event) {
+    event.preventDefault();
+
+    const phone = document.getElementById("resetPhone").value.trim();
+    const otp = document.getElementById("resetOtp").value.trim();
+    const newPassword = document.getElementById("resetPassword").value;
+    const confirmPassword = document.getElementById("confirmResetPassword").value;
+
+    if (newPassword !== confirmPassword) {
+        showMessage("Passwords do not match.");
+        return;
+    }
+
+    try {
+        const result = await apiRequest(
+            "/api/customer/password/reset",
+            {
+                phone,
+                otp,
+                newPassword
+            }
+        );
+
+        showMessage(result.message, true);
+
+        document.getElementById("loginPhone").value = phone;
+        document.getElementById("loginPassword").value = "";
+        document.getElementById("resetOtp").value = "";
+        document.getElementById("resetPassword").value = "";
+        document.getElementById("confirmResetPassword").value = "";
+
+        setTimeout(() => {
+            showSection("password");
+        }, 1500);
+
+    } catch (error) {
+        showMessage(error.message);
+    }
+}
+</script>
+
+</body>
+</html>

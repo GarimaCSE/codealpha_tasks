@@ -1,0 +1,133 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders | Bazaar</title>
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        body {
+            background: #f4f5fa;
+            font-family: Arial, sans-serif;
+        }
+
+        .orders-container {
+            max-width: 950px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .order-card {
+            background: white;
+            padding: 20px;
+            margin: 18px 0;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        .order-card h3 {
+            color: #29245c;
+        }
+
+        .order-card p {
+            margin: 9px 0;
+        }
+
+        .order-status {
+            color: #087e91;
+            font-weight: bold;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #29245c;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        #orders-list {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="orders-container">
+        <a href="index.html" class="back-link">← Back to Store</a>
+
+        <h1>My Orders 🛍️</h1>
+        <p>View your order history here.</p>
+
+        <div id="orders-list">Loading your orders...</div>
+    </div>
+
+    <script>
+        async function loadOrders() {
+            const container = document.getElementById("orders-list");
+
+            try {
+                const response = await fetch("/api/customer/orders", {
+                    credentials: "same-origin"
+                });
+
+                if (response.status === 401) {
+                    window.location.replace("/customer-login.html");
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error("Unable to load orders.");
+                }
+
+                const orders = await response.json();
+
+                if (orders.length === 0) {
+                    container.innerHTML = "<h3>No orders found yet.</h3>";
+                    return;
+                }
+
+                container.innerHTML = "";
+
+                orders.forEach(order => {
+                    const card = document.createElement("div");
+                    card.className = "order-card";
+
+                    const heading = document.createElement("h3");
+                    heading.textContent = "Order ID: " + order.orderId;
+
+                    const date = document.createElement("p");
+                    date.textContent = "Date: " +
+                        new Date(order.date).toLocaleString();
+
+                    const total = document.createElement("p");
+                    total.textContent = "Total: ₹" + order.total;
+
+                    const status = document.createElement("p");
+                    status.className = "order-status";
+                    status.textContent = "Status: " + order.status;
+
+                    const items = document.createElement("p");
+                    items.textContent = "Items: " +
+                        (order.items || []).map(item =>
+                            item.name + " (x" + item.quantity + ")"
+                        ).join(", ");
+
+                    card.append(heading, date, items, total, status);
+                    container.appendChild(card);
+                });
+
+            } catch (error) {
+                container.textContent = "Could not load your orders. Please try again.";
+                console.error(error);
+            }
+        }
+
+        loadOrders();
+    </script>
+
+</body>
+</html>
