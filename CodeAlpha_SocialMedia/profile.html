@@ -1,0 +1,70 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - Gossip</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="profile-page">
+
+
+<nav class="navbar">
+    <button id="logoutBtn">Logout</button>
+    <h2>Gossip</h2>
+    <div>
+        <a href="index.html">Home</a>
+    </div>
+</nav>
+
+
+    <main class="profile-container">
+        <section class="profile-card">
+            <img
+    id="profileAvatar"
+    class="profile-avatar-img"
+    src=""
+    alt="Profile Picture"
+>
+
+            <h2 id="profileUsername">Loading...</h2>
+            <p id="profileEmail"></p>
+            <p id="profileBio">No bio added yet.</p>
+
+<form id="editProfileForm" class="edit-profile-form">
+    <h3>✏️ Edit Your Profile</h3>
+
+    <label for="editBio">Your Bio</label>
+    <textarea
+        id="editBio"
+        name="bio"
+        maxlength="250"
+        placeholder="Write something about yourself..."
+    ></textarea>
+
+    <label for="profileImage">Profile Picture</label>
+    <input
+        type="file"
+        id="profileImage"
+        name="profileImage"
+        accept="image/*"
+    >
+
+    <button type="submit">Save Changes</button>
+    <p id="profileMessage"></p>
+</form>
+
+
+            <div class="profile-stats">
+                <p><strong id="followersCount">0</strong> Followers</p>
+                <p><strong id="followingCount">0</strong> Following</p>
+            </div>
+
+            <button id="followBtn" hidden>Follow</button>
+        </section>
+    </main>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
